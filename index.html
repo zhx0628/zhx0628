@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title></title>
+	<link rel="stylesheet" type="text/css" href="2.css">
+	<style>
+		/* 流星雨核心样式 */
+		body {
+			position: relative;
+			min-height: 100vh;
+			overflow-x: hidden;
+			margin: 0;
+			padding: 0;
+			/* 可选：添加深色背景更凸显流星雨 */
+			background-color: #0a0a1a;
+		}
+		.meteor-container {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			pointer-events: none; /* 不影响原有元素点击 */
+			z-index: 9999; /* 流星在最上层 */
+			overflow: hidden;
+		}
+		/* 流星主体样式 */
+		.meteor {
+			position: absolute;
+			top: -50px;
+			width: 150px;
+			height: 2px;
+			background: linear-gradient(90deg, #87CEFA, transparent);
+			border-radius: 50%;
+			transform-origin: top left;
+			animation: meteor-fall linear infinite;
+			opacity: 0;
+			/* 流星发光效果 */
+			box-shadow: 0 0 8px 1px rgba(135, 206, 255, 0.8);
+		}
+		/* 流星尾部光晕 */
+		.meteor::after {
+			content: '';
+			position: absolute;
+			top: -2px;
+			right: 0;
+			width: 80px;
+			height: 2px;
+			background: linear-gradient(90deg, rgba(135, 206, 250, 0.6), transparent);
+			border-radius: 50%;
+		}
+		/* 流星下落动画 */
+		@keyframes meteor-fall {
+			0% {
+				transform: rotate(30deg) translateX(0);
+				opacity: 1;
+			}
+			100% {
+				transform: rotate(30deg) translateX(calc(100vw + 200px));
+				opacity: 0;
+			}
+		}
+		/* 确保原有内容不被遮挡 */
+		table {
+			position: relative;
+			z-index: 1;
+			/* 可选：让表格背景半透明，融合星空 */
+			background-color: rgba(255, 255, 255, 0.9);
+		}
+		.a {
+			position: relative;
+			z-index: 1;
+		}
+		/* 导航栏背景色调整（适配深色背景） */
+		table[bgcolor="#66FFFF"] {
+			background-color: rgba(102, 255, 255, 0.95);
+		}
+	</style>
+</head>
+<body background="skyblue">
+<div class="meteor-container" id="meteorContainer"></div>
+<div class="a">
+<img src="5.jpg" >
+</div>
+<table width="780" height="472" border="0" align="center" cellpadding="0" cellspacing="0">
+<tr>
+	<td width="780" height="175"><img src="4.jpg" width="780" height="175"></td>
+</tr>
+<tr>
+	<td height="38">
+		<table width="100%" height="36" border="0" bgcolor="#66FFFF">
+			<tr>
+				<td width="160" align="center"><a href="index.html">首页</a></td>
+				<td width="160" align="center"><a href="z.html">个人介绍</a></td>
+				<td width="160" align="center"><a href="h.html">兴趣爱好</a></td>
+				<td width="160" align="center"><a href="c.html">留言板</a></td>
+			</tr>
+		</table>
+	</td>
+</tr>
+</table>
+<script>
+		// 流星雨效果JS代码
+		class MeteorEffect {
+			constructor(containerId) {
+				this.container = document.getElementById(containerId);
+				this.meteorCount = 15; // 流星数量（可调整）
+				this.minSpeed = 3; // 最小划过速度（秒）
+				this.maxSpeed = 8; // 最大划过速度（秒）
+				this.minSize = 80; // 最小流星长度
+				this.maxSize = 200; // 最大流星长度
+				this.minTop = 10; // 最小顶部位置（%）
+				this.maxTop = 80; // 最大顶部位置（%）
+
+				// 初始化流星
+				this.initMeteors();
+				// 持续生成新流星
+				this.loopCreateMeteors();
+			}
+
+			// 创建单个流星
+			createMeteor() {
+				const meteor = document.createElement('div');
+				meteor.classList.add('meteor');
+				
+				// 随机参数
+				const speed = Math.random() * (this.maxSpeed - this.minSpeed) + this.minSpeed;
+				const size = Math.random() * (this.maxSize - this.minSize) + this.minSize;
+				const top = Math.random() * (this.maxTop - this.minTop) + this.minTop;
+				const delay = Math.random() * 10; // 随机延迟
+				const rotate = 25 + Math.random() * 10; // 随机角度（25-35度）
+
+				// 设置样式
+				meteor.style.width = `${size}px`;
+				meteor.style.top = `${top}%`;
+				meteor.style.left = `${-size}px`; // 从屏幕左侧外开始
+				meteor.style.animationDuration = `${speed}s`;
+				meteor.style.animationDelay = `${delay}s`;
+				meteor.style.transform = `rotate(${rotate}deg)`;
+
+				// 流星动画结束后移除，避免DOM堆积
+				meteor.addEventListener('animationend', () => {
+					meteor.remove();
+				});
+
+				return meteor;
+			}
+
+			// 初始化流星
+			initMeteors() {
+				for (let i = 0; i < this.meteorCount; i++) {
+					const meteor = this.createMeteor();
+					this.container.appendChild(meteor);
+				}
+			}
+
+			// 循环创建新流星（保持持续效果）
+			loopCreateMeteors() {
+				setInterval(() => {
+					const meteor = this.createMeteor();
+					this.container.appendChild(meteor);
+				}, 1500); // 每1.5秒生成一个新流星
+			}
+		}
+
+		// 页面加载完成后启动流星雨效果
+		window.addEventListener('DOMContentLoaded', () => {
+			new MeteorEffect('meteorContainer');
+		});
+	</script>
+</body>
+</html>
